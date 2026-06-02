@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Honorarios — Ley 27.423</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#f4efe4; --papel-2:#ece4d3; --tinta:#1f1c17; --tinta-suave:#5a5345;
+    --linea:#d8cdb6; --acento:#1f5c46; --resalte:#bfe9c8; --rojo:#9c3b2e;
+    --sombra:0 1px 0 #fff inset, 0 18px 40px -24px rgba(31,28,23,.45); --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--tinta);background:var(--papel);
+    background-image:radial-gradient(circle at 18% 12%, rgba(31,92,70,.06), transparent 40%),radial-gradient(circle at 90% 80%, rgba(156,59,46,.05), transparent 45%);
+    line-height:1.5;padding:18px 14px 60px;min-height:100vh}
+  .wrap{max-width:680px;margin:0 auto}
+  header{border-bottom:2px solid var(--tinta);padding-bottom:14px;margin-bottom:22px;animation:fade .6s ease both}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acento);margin-bottom:6px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(26px,7vw,40px);line-height:1.05;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--acento)}
+  .sub{color:var(--tinta-suave);font-size:14px;margin-top:8px}
+  .card{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra);padding:18px 16px;margin-bottom:16px;animation:fade .6s ease both}
+  .step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .step .num{font-family:"Fraunces",serif;font-weight:700;font-size:14px;width:26px;height:26px;flex:none;display:grid;place-items:center;background:var(--tinta);color:var(--papel);border-radius:50%}
+  .step h2{font-size:15px;font-weight:600;letter-spacing:.01em}
+  .step small{display:block;color:var(--tinta-suave);font-weight:400;font-size:12px}
+  label{display:block;font-size:12px;color:var(--tinta-suave);margin-bottom:5px;font-weight:500}
+  input[type=text],select{width:100%;font-family:"IBM Plex Mono",monospace;font-size:16px;padding:11px 12px;border:1px solid var(--linea);border-radius:9px;background:#fff;color:var(--tinta);transition:border-color .15s, box-shadow .15s}
+  select{font-family:"IBM Plex Sans",sans-serif;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231f5c46' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:38px}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px rgba(31,92,70,.15)}
+  .field{margin-bottom:12px}
+  /* campo héroe: el monto en UMA */
+  .hero label{font-size:13px;color:var(--tinta);font-weight:600}
+  .hero input{font-family:"Fraunces",serif;font-size:30px;font-weight:700;padding:14px 14px;text-align:left}
+  .uma-tag{font-family:"Fraunces",serif;font-weight:700;color:var(--acento);font-size:18px;margin-left:6px}
+  details{margin-top:12px;border:1px solid var(--linea);border-radius:9px;background:var(--papel-2)}
+  summary{cursor:pointer;padding:10px 12px;font-size:13px;color:var(--acento);font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+ ";font-weight:700}
+  details[open] summary::before{content:"− "}
+  .conv-body{padding:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  .conv-body .field{margin:0;flex:1;min-width:120px}
+  .btn-conv{background:var(--acento);color:#fff;border:none;border-radius:9px;padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .toggle{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px;cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:var(--acento);cursor:pointer;flex:none}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .pill{border:1px solid var(--linea);background:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-family:"IBM Plex Mono",monospace;cursor:pointer;transition:all .15s}
+  .pill.on{background:var(--acento);color:#fff;border-color:var(--acento)}
+  .inline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta-suave);margin-top:8px;flex-wrap:wrap}
+  .inline input[type=text]{width:90px}
+  .ej-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn-ej{background:var(--tinta);color:var(--papel);border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .12s, background .15s}
+  .btn-ej:hover{background:#000;transform:translateY(-1px)}
+  .btn-ej.ghost{background:none;color:var(--tinta);border:1px solid var(--linea)}
+  .nota-proc{font-size:12.5px;color:var(--acento);background:rgba(31,92,70,.07);border-radius:8px;padding:9px 12px;margin-top:10px}
+  .res-card{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+  .res-card .step h2{color:var(--papel)} .res-card .step small{color:#b9b09b} .res-card .step .num{background:var(--acento);color:#fff}
+  .breakdown{font-family:"IBM Plex Mono",monospace;font-size:13px;border-collapse:collapse;width:100%}
+  .breakdown td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}
+  .breakdown td:first-child{color:#cfc6b1} .breakdown td:last-child{text-align:right;white-space:nowrap}
+  .final{margin-top:16px;padding:16px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+  .final .who{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b9b09b}
+  .final .amt{font-family:"Fraunces",serif;font-size:clamp(22px,6vw,30px);font-weight:700;margin-top:2px}
+  .final .amt .resalte{color:var(--resalte)}
+  .final .pesos{font-family:"IBM Plex Mono",monospace;font-size:14px;color:#cfc6b1;margin-top:4px}
+  .final + .final{margin-top:10px}
+  /* memoria de cálculo */
+  .mem-card{background:#fffdf7}
+  .mem-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn-copy{background:var(--acento);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+  .btn-copy:hover{background:#16442f}
+  .mem-step{border-left:3px solid var(--acento);padding:10px 0 10px 14px;margin:12px 0}
+  .mem-step .mt{font-size:13px;font-weight:600;color:var(--tinta);margin-bottom:6px}
+  .mem-step .mt span{color:var(--acento);font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500}
+  .mem-line{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--tinta-suave);padding:3px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mem-line b{color:var(--tinta)}
+  .mem-line .eq{color:var(--tinta);font-weight:600;white-space:nowrap}
+  .mem-note{font-size:11.5px;color:var(--tinta-suave);background:var(--papel-2);border-radius:8px;padding:9px 12px;margin-top:12px;line-height:1.5}
+  footer{text-align:center;color:var(--tinta-suave);font-size:11.5px;margin-top:24px;line-height:1.6}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Ley 27.423 · Nación Argentina</div>
+    <h1>Calculadora de <em>Honorarios</em></h1>
+    <p class="sub">Arranca en el monto base en UMA y corre el Art. 21 con su coeficiente, etapas (Art. 29), instancia (Art. 30) y procurador (Art. 20).</p>
+    <div class="ej-row">
+      <button class="btn-ej" onclick="cargarEjemplo(1)">Ejemplo 1 (63,22 UMA)</button>
+      <button class="btn-ej" onclick="cargarEjemplo(2)">Ejemplo 2 (316,69 UMA)</button>
+      <button class="btn-ej ghost" onclick="limpiar()">Limpiar</button>
+    </div>
+  </header>
+
+  <!-- 1. MONTO EN UMA -->
+  <section class="card">
+    <div class="step"><span class="num">1</span><div><h2 id="baseTit">Monto base en UMA</h2><small id="baseSub">El total ya convertido a UMA (lo calculás por fuera con la sentencia y la planilla).</small></div></div>
+    <div class="field hero">
+      <label for="baseUma">Monto en UMA</label>
+      <input type="text" id="baseUma" inputmode="decimal" placeholder="ej.: 316,69" oninput="recalc()">
+    </div>
+
+    <!-- % solo para incidente -->
+    <div id="incRow" style="display:none">
+      <label>Porcentaje aplicable — Art. 47 (8% a 25%)</label>
+      <div class="inline"><input type="text" id="incPct" inputmode="decimal" value="8" oninput="recalc()"> % &nbsp;<span style="font-size:11.5px">mín. 5 UMA</span></div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label for="uma">Valor de 1 UMA en $ (opcional — para ver el resultado en pesos)</label>
+      <input type="text" id="uma" inputmode="decimal" placeholder="ej.: 92.482" oninput="recalc()">
+    </div>
+
+    <details>
+      <summary>¿Tenés el monto en pesos y querés pasarlo a UMA?</summary>
+      <div class="conv-body">
+        <div class="field"><label>Monto total en $</label><input type="text" id="convPesos" inputmode="decimal" placeholder="29.288.688,47"></div>
+        <button class="btn-conv" onclick="convertir()">Pasar a UMA →</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2. TIPO DE PROCESO -->
+  <section class="card">
+    <div class="step"><span class="num">2</span><div><h2>Tipo de proceso</h2><small>Aplica el coeficiente del proceso sobre la escala.</small></div></div>
+    <select id="tipo" onchange="cambiarTipo()"></select>
+    <div class="nota-proc" id="notaProc"></div>
+    <div id="extras" style="margin-top:6px"></div>
+  </section>
+
+  <!-- 3. ESCALA -->
+  <section class="card">
+    <div class="step"><span class="num">3</span><div><h2>Escala y coeficiente</h2><small>Tramo del Art. 21 y coeficiente del proceso.</small></div></div>
+    <div id="escalaDetalle" style="font-size:13.5px;color:var(--tinta-suave)">Ingresá el monto en UMA para ver el cálculo.</div>
+  </section>
+
+  <!-- 4. AJUSTES -->
+  <section class="card">
+    <div class="step"><span class="num">4</span><div><h2>Ajustes generales</h2><small>Activá solo los que correspondan.</small></div></div>
+    <label>Etapas cumplidas — Art. 29</label>
+    <div class="pill-row" id="etapasPills">
+      <button class="pill" data-f="0.3333" onclick="setEtapa(this)">1/3</button>
+      <button class="pill" data-f="0.6667" onclick="setEtapa(this)">2/3</button>
+      <button class="pill on" data-f="1" onclick="setEtapa(this)">3/3 (completo)</button>
+    </div>
+    <label class="toggle" style="margin-top:16px"><input type="checkbox" id="art30" onchange="recalc()"> 2ª instancia — Art. 30</label>
+    <div class="inline" id="art30row" style="display:none">Porcentaje sobre 1ª instancia:
+      <input type="text" id="art30pct" inputmode="decimal" value="30" oninput="recalc()"> %
+      <span style="font-size:11.5px">(30%–35%; hasta 40% si se revoca totalmente)</span></div>
+    <label class="toggle"><input type="checkbox" id="art20" onchange="recalc()"> Calcular también procurador (40%) — Art. 20</label>
+    <div class="field" style="margin-top:12px"><label for="profes">Dividir entre N profesionales / partes (Art. 14)</label>
+      <input type="text" id="profes" inputmode="numeric" value="1" oninput="recalc()" style="max-width:120px"></div>
+  </section>
+
+  <!-- 5. RESULTADO -->
+  <section class="card res-card">
+    <div class="step"><span class="num">5</span><div><h2>Resultado</h2><small>Paso a paso, como tu planilla.</small></div></div>
+    <table class="breakdown"><tbody id="breakdown"><tr><td>—</td><td>Completá los datos</td></tr></tbody></table>
+    <div id="finales"></div>
+  </section>
+
+  <!-- 6. MEMORIA DE CÁLCULO -->
+  <section class="card mem-card" id="memoriaCard" style="display:none">
+    <div class="step mem-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="num">6</span>
+        <div><h2>Memoria de cálculo</h2><small>Operación completa, paso a paso, para revisión judicial.</small></div>
+      </div>
+      <button class="btn-copy" onclick="copiarMemoria()">Copiar texto</button>
+    </div>
+    <div id="memoria"></div>
+    <div class="mem-note">Los valores intermedios se muestran redondeados a 2 decimales. El cálculo interno conserva la precisión completa, por lo que el resultado final puede diferir en centésimas respecto de una verificación hecha redondeando en cada paso.</div>
+  </section>
+
+  <footer>
+    Herramienta de apoyo. No reemplaza la regulación judicial ni el criterio del Art. 16.<br>
+    Mínimo = piso legal · Máximo = tope del tramo de la escala.
+  </footer>
+</div>
+
+<script>
+/* =================== UTILIDADES (formato AR) =================== */
+function parseAR(t){ if(!t) return NaN; const l=String(t).trim().replace(/\s/g,'').replace(/\./g,'').replace(',','.'); const n=parseFloat(l); return isNaN(n)?NaN:n; }
+function fmtPesos(n){ return isNaN(n)?'$ —':'$ '+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtUma(n){ return isNaN(n)?'—':n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+/* =================== ESCALA ART. 21 =================== */
+const ESCALA=[
+  {hasta:15,min:0.22,max:0.33},{hasta:45,min:0.20,max:0.26},{hasta:90,min:0.18,max:0.24},
+  {hasta:150,min:0.17,max:0.22},{hasta:450,min:0.15,max:0.20},{hasta:750,min:0.13,max:0.17},
+  {hasta:Infinity,min:0.12,max:0.15},
+];
+/* regla progresiva: máximo del grado anterior + excedente a la alícuota del grado siguiente */
+function art21(T){
+  let idx=ESCALA.findIndex(b=>T<=b.hasta); if(idx===-1) idx=ESCALA.length-1;
+  const b=ESCALA[idx];
+  if(idx===0) return {idx,b,prevCap:0,piso:0,excedente:T,min:T*b.min,max:T*b.max};
+  const prev=ESCALA[idx-1], prevCap=prev.hasta, piso=prevCap*prev.max, exc=T-prevCap;
+  return {idx,b,prevCap,piso,excedente:exc,min:piso+exc*b.min,max:piso+exc*b.max};
+}
+
+/* =================== PRESETS POR TIPO DE PROCESO =================== */
+const PRESETS={
+  general:  {nombre:'General / proceso de conocimiento (Art. 21)', coef:1,   nota:'Escala completa del Art. 21.', extras:[], incidente:false},
+  laboral:  {nombre:'Laboral (Art. 43)', coef:1, nota:'Se aplica la escala del Art. 21.', extras:[], incidente:false},
+  ejecutivo:{nombre:'Juicio ejecutivo (Art. 34)', coef:1, nota:'Escala completa; −10% si no hay excepciones.', extras:['sinExc'], incidente:false},
+  ejecucion:{nombre:'Ejecución de sentencia (Art. 41)', coef:0.5, nota:'Media escala del Art. 21; −10% si no hay excepciones.', extras:['sinExc'], incidente:false},
+  sucesion: {nombre:'Sucesión — 1 letrado, todos los herederos (Art. 35)', coef:0.5, nota:'Mitad del mínimo y del máximo de la escala del Art. 21.', extras:[], incidente:false},
+  cautelar: {nombre:'Medida cautelar (Art. 37)', coef:0.25, nota:'25% de la escala (50% si hay controversia/oposición).', extras:['oposicion'], incidente:false},
+  desalojo: {nombre:'Desalojo (Art. 40)', coef:1, nota:'−20% si es vivienda; ×50% si es homologación de convenio.', extras:['vivienda','homolog'], incidente:false},
+  alimentos:{nombre:'Alimentos (Art. 39)', coef:1, nota:'Escala del Art. 21 (la base de 2 años de cuota ya viene convertida a UMA).', extras:[], incidente:false},
+  incidente:{nombre:'Incidente / tercería (Art. 47)', coef:null, nota:'8% a 25% del honorario del principal; mínimo 5 UMA.', extras:[], incidente:true},
+};
+const EXTRAS={
+  sinExc:   {txt:'Sin oposición de excepciones (−10%)', m:0.90},
+  oposicion:{txt:'Con controversia / oposición (50% en vez de 25%)', set:0.50},
+  vivienda: {txt:'Locación de vivienda / habitación (−20%)', m:0.80},
+  homolog:  {txt:'Homologación de convenio de desocupación (×50%)', m:0.50},
+};
+
+const sel=document.getElementById('tipo');
+Object.keys(PRESETS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=PRESETS[k].nombre;sel.appendChild(o);});
+
+function cambiarTipo(){
+  const p=PRESETS[sel.value];
+  document.getElementById('notaProc').textContent='⚖ '+p.nota;
+  // si es incidente, el monto en UMA representa el honorario del principal
+  document.getElementById('baseTit').textContent = p.incidente ? 'Honorario del principal (UMA)' : 'Monto base en UMA';
+  document.getElementById('baseSub').textContent = p.incidente
+    ? 'Sobre este honorario se aplica el porcentaje del Art. 47.'
+    : 'El total ya convertido a UMA (lo calculás por fuera con la sentencia y la planilla).';
+  document.getElementById('incRow').style.display = p.incidente ? 'block' : 'none';
+  const cont=document.getElementById('extras'); cont.innerHTML='';
+  p.extras.forEach(key=>{
+    const l=document.createElement('label'); l.className='toggle';
+    l.innerHTML='<input type="checkbox" id="ex_'+key+'" onchange="recalc()"> '+EXTRAS[key].txt;
+    cont.appendChild(l);
+  });
+  recalc();
+}
+
+/* mini-conversor pesos -> UMA */
+function convertir(){
+  const pesos=parseAR(document.getElementById('convPesos').value);
+  const uma=parseAR(document.getElementById('uma').value);
+  if(isNaN(pesos)||isNaN(uma)||uma<=0){ alert('Cargá el monto en $ y el valor de la UMA.'); return; }
+  document.getElementById('baseUma').value = (pesos/uma).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  recalc();
+}
+
+/* etapas (Art. 29) */
+let factorEtapa=1;
+function setEtapa(b){document.querySelectorAll('#etapasPills .pill').forEach(p=>p.classList.remove('on'));b.classList.add('on');factorEtapa=parseFloat(b.dataset.f);recalc();}
+
+/* =================== CÁLCULO PRINCIPAL =================== */
+let memoriaTexto='';   // versión en texto plano para el botón Copiar
+
+/* formatea un decimal como porcentaje legible: 0.26 -> "26%" */
+function pc(x){ return (+(x*100).toFixed(2)).toLocaleString('es-AR')+'%'; }
+/* etiqueta de fracción para el factor de etapas */
+function fracEtapa(f){ return f===1?'3/3':(Math.abs(f-0.6667)<0.001?'2/3':(Math.abs(f-0.3333)<0.001?'1/3':f.toFixed(4))); }
+
+function recalc(){
+  const p=PRESETS[sel.value];
+  const T=parseAR(document.getElementById('baseUma').value);   // monto base en UMA
+  const uma=parseAR(document.getElementById('uma').value);     // valor UMA en $ (opcional)
+  const filas=[]; const memo=[]; let min, max;
+
+  if(isNaN(T)||T<=0){ return vacio(); }
+
+  /* helper: agrega un paso a la memoria.
+     lineas = array de [izquierda, igualdad] que se muestran como "izquierda  = igualdad" */
+  function paso(titulo, art, lineas){ memo.push({titulo,art,lineas}); }
+
+  if(p.incidente){
+    let pct=parseAR(document.getElementById('incPct').value); pct=isNaN(pct)?8:pct;
+    const piso=5;
+    const baja=T*pct/100, alta=T*0.25;
+    min=Math.max(baja,piso); max=Math.max(alta,piso);
+    const enPiso = baja<piso;
+    const umbral = piso/(pct/100);
+    filas.push(['Honorario del principal',fmtUma(T)+' UMA']);
+    filas.push([pct+'% del principal',fmtUma(baja)+' UMA']);
+    filas.push(['Piso legal (Art. 47)',fmtUma(piso)+' UMA']);
+    filas.push([enPiso?'Manda el PISO de 5 UMA':'Manda el '+pct+'%', fmtUma(min)+' – '+fmtUma(max)+' UMA']);
+    document.getElementById('escalaDetalle').innerHTML=
+      'Incidente (Art. 47): '+pct+'% del principal = '+fmtUma(baja)+' UMA · tope 25% = '+fmtUma(alta)+' UMA · piso = 5 UMA.<br>'+
+      (enPiso
+        ? 'El '+pct+'% no supera el piso → se parte de <b>5 UMA</b>. Recién supera el piso cuando el principal pasa de <b>'+fmtUma(umbral)+' UMA</b>.'
+        : 'El '+pct+'% supera el piso → <b>'+fmtUma(min)+' UMA</b>.');
+
+    paso('Dato de partida','',[['Honorario del proceso principal','<b>'+fmtUma(T)+' UMA</b>']]);
+    paso('Incidente / tercería','Art. 47',[
+      [fmtUma(T)+' × '+pct+'%','= '+fmtUma(baja)+' UMA'],
+      [fmtUma(T)+' × 25% (tope)','= '+fmtUma(alta)+' UMA'],
+      ['Piso legal','= 5,00 UMA'],
+      [enPiso?'Como '+fmtUma(baja)+' &lt; 5,00 → se toma el piso':'Como '+fmtUma(baja)+' ≥ 5,00 → se toma el porcentaje','<b>= '+fmtUma(min)+' – '+fmtUma(max)+' UMA</b>'],
+    ]);
+  } else {
+    const e=art21(T);
+    min=e.min; max=e.max;
+    const tr=e.b.hasta===Infinity?'751 UMA en adelante':('hasta '+e.b.hasta+' UMA');
+    let det = e.idx===0
+      ? 'Tramo <b>'+tr+'</b>. '+fmtUma(T)+' × ['+(e.b.min*100)+'%–'+(e.b.max*100)+'%] = <b>'+fmtUma(e.min)+' – '+fmtUma(e.max)+' UMA</b>.'
+      : 'Tramo <b>'+tr+'</b>. Piso: '+e.prevCap+'×'+(ESCALA[e.idx-1].max*100)+'% = '+fmtUma(e.piso)+' + excedente '+fmtUma(e.excedente)+'×['+(e.b.min*100)+'%–'+(e.b.max*100)+'%] = <b>'+fmtUma(e.min)+' – '+fmtUma(e.max)+' UMA</b>.';
+    filas.push(['Art. 21 — escala',fmtUma(min)+' – '+fmtUma(max)+' UMA']);
+
+    paso('Dato de partida','',[['Monto base','<b>'+fmtUma(T)+' UMA</b>']]);
+    if(e.idx===0){
+      paso('Escala — tramo '+tr,'Art. 21',[
+        ['Mínimo: '+fmtUma(T)+' × '+pc(e.b.min),'= '+fmtUma(e.min)+' UMA'],
+        ['Máximo: '+fmtUma(T)+' × '+pc(e.b.max),'= '+fmtUma(e.max)+' UMA'],
+      ]);
+    } else {
+      paso('Escala — tramo '+tr,'Art. 21',[
+        ['Tope del tramo anterior: '+e.prevCap+' UMA × '+pc(ESCALA[e.idx-1].max)+' (piso)','= '+fmtUma(e.piso)+' UMA'],
+        ['Excedente: '+fmtUma(T)+' − '+e.prevCap,'= '+fmtUma(e.excedente)+' UMA'],
+        ['Mínimo: '+fmtUma(e.piso)+' + ('+fmtUma(e.excedente)+' × '+pc(e.b.min)+')','= '+fmtUma(e.min)+' UMA'],
+        ['Máximo: '+fmtUma(e.piso)+' + ('+fmtUma(e.excedente)+' × '+pc(e.b.max)+')','= '+fmtUma(e.max)+' UMA'],
+      ]);
+    }
+
+    let coef=p.coef; const aplicados=[];
+    p.extras.forEach(key=>{const c=document.getElementById('ex_'+key); if(c&&c.checked){ aplicados.push(EXTRAS[key].txt); if(EXTRAS[key].set!=null) coef=EXTRAS[key].set; if(EXTRAS[key].m!=null) coef*=EXTRAS[key].m; }});
+    if(coef!==1){
+      const aMin=min,aMax=max; min*=coef; max*=coef;
+      filas.push(['Coef. del proceso (×'+coef+')',fmtUma(min)+' – '+fmtUma(max)+' UMA']);
+      det+='<br>Coeficiente del proceso: ×'+coef+'.';
+      paso('Coeficiente del proceso'+(aplicados.length?' ('+aplicados.join(' · ')+')':''), PRESETS[sel.value].nombre.match(/Art\. ?\d+/)?PRESETS[sel.value].nombre.match(/Art\. ?\d+/)[0]:'',[
+        ['Mínimo: '+fmtUma(aMin)+' × '+coef,'= '+fmtUma(min)+' UMA'],
+        ['Máximo: '+fmtUma(aMax)+' × '+coef,'= '+fmtUma(max)+' UMA'],
+      ]);
+    }
+    document.getElementById('escalaDetalle').innerHTML=det;
+  }
+
+  /* cadena de ajustes generales */
+  if(factorEtapa!==1){
+    const aMin=min,aMax=max; min*=factorEtapa; max*=factorEtapa;
+    filas.push(['Art. 29 — etapas (×'+factorEtapa.toFixed(4)+')',fmtUma(min)+' – '+fmtUma(max)+' UMA']);
+    paso('Etapas cumplidas ('+fracEtapa(factorEtapa)+')','Art. 29',[
+      ['Mínimo: '+fmtUma(aMin)+' × '+fracEtapa(factorEtapa),'= '+fmtUma(min)+' UMA'],
+      ['Máximo: '+fmtUma(aMax)+' × '+fracEtapa(factorEtapa),'= '+fmtUma(max)+' UMA'],
+    ]);
+  }
+  const a30=document.getElementById('art30').checked; document.getElementById('art30row').style.display=a30?'flex':'none';
+  if(a30){ const pcv=parseAR(document.getElementById('art30pct').value)/100;
+    if(!isNaN(pcv)){
+      const aMin=min,aMax=max; min*=pcv; max*=pcv;
+      filas.push(['Art. 30 — 2ª instancia (×'+(pcv*100)+'%)',fmtUma(min)+' – '+fmtUma(max)+' UMA']);
+      paso('Segunda instancia','Art. 30',[
+        ['Mínimo: '+fmtUma(aMin)+' × '+pc(pcv),'= '+fmtUma(min)+' UMA'],
+        ['Máximo: '+fmtUma(aMax)+' × '+pc(pcv),'= '+fmtUma(max)+' UMA'],
+      ]);
+    }
+  }
+  let N=parseInt(parseAR(document.getElementById('profes').value)); if(isNaN(N)||N<1)N=1;
+  if(N>1){
+    const aMin=min,aMax=max; min/=N; max/=N;
+    filas.push(['División ÷ '+N,fmtUma(min)+' – '+fmtUma(max)+' UMA c/u']);
+    paso('División entre profesionales','Art. 14',[
+      ['Mínimo: '+fmtUma(aMin)+' ÷ '+N,'= '+fmtUma(min)+' UMA c/u'],
+      ['Máximo: '+fmtUma(aMax)+' ÷ '+N,'= '+fmtUma(max)+' UMA c/u'],
+    ]);
+  }
+
+  document.getElementById('breakdown').innerHTML=filas.map(f=>'<tr><td>'+f[0]+'</td><td>'+f[1]+'</td></tr>').join('');
+
+  const cu=N>1?' c/u':'';
+  const pesosLine=(v1,v2)=> isNaN(uma)?'(cargá el valor de la UMA para ver pesos)':(fmtPesos(v1*uma)+' – '+fmtPesos(v2*uma));
+  let html='<div class="final"><div class="who">Abogado patrocinante'+cu+'</div>'+
+    '<div class="amt"><span class="resalte">'+fmtUma(min)+'</span> – '+fmtUma(max)+' UMA</div>'+
+    '<div class="pesos">'+pesosLine(min,max)+'</div></div>';
+
+  /* resultado abogado en la memoria (con pesos si corresponde) */
+  const resAbo=[['Honorario abogado'+cu,'<b>'+fmtUma(min)+' – '+fmtUma(max)+' UMA</b>']];
+  if(!isNaN(uma)){
+    resAbo.push(['Mínimo en $: '+fmtUma(min)+' × '+fmtPesos(uma),'= '+fmtPesos(min*uma)]);
+    resAbo.push(['Máximo en $: '+fmtUma(max)+' × '+fmtPesos(uma),'= '+fmtPesos(max*uma)]);
+  }
+  paso('Resultado — Abogado patrocinante','',resAbo);
+
+  if(document.getElementById('art20').checked){
+    const pm=min*0.40,px=max*0.40;
+    html+='<div class="final"><div class="who">Procurador — Art. 20 (40%)'+cu+'</div>'+
+      '<div class="amt"><span class="resalte">'+fmtUma(pm)+'</span> – '+fmtUma(px)+' UMA</div>'+
+      '<div class="pesos">'+pesosLine(pm,px)+'</div></div>';
+    const resPro=[
+      ['Mínimo: '+fmtUma(min)+' × 40%','= '+fmtUma(pm)+' UMA'+cu],
+      ['Máximo: '+fmtUma(max)+' × 40%','= '+fmtUma(px)+' UMA'+cu],
+    ];
+    if(!isNaN(uma)){
+      resPro.push(['Mínimo en $: '+fmtUma(pm)+' × '+fmtPesos(uma),'= '+fmtPesos(pm*uma)]);
+      resPro.push(['Máximo en $: '+fmtUma(px)+' × '+fmtPesos(uma),'= '+fmtPesos(px*uma)]);
+    }
+    paso('Resultado — Procurador (40%)','Art. 20',resPro);
+  }
+  document.getElementById('finales').innerHTML=html;
+
+  renderMemoria(memo, p, T, uma);
+}
+
+/* dibuja la memoria en pantalla y arma el texto plano para copiar */
+function renderMemoria(memo, p, T, uma){
+  const cont=document.getElementById('memoria');
+  let html=''; let txt='MEMORIA DE CÁLCULO — Ley 27.423\n';
+  txt+='Proceso: '+p.nombre+'\n';
+  txt+='Monto base: '+fmtUma(T)+' UMA'+(isNaN(uma)?'':'  ·  Valor UMA: '+fmtPesos(uma))+'\n';
+  txt+='────────────────────────────────────\n';
+  memo.forEach((s,i)=>{
+    html+='<div class="mem-step"><div class="mt">Paso '+(i+1)+': '+s.titulo+(s.art?' <span>'+s.art+'</span>':'')+'</div>';
+    txt+='\nPaso '+(i+1)+': '+s.titulo+(s.art?' ('+s.art+')':'')+'\n';
+    s.lineas.forEach(l=>{
+      const izq=l[0], der=l[1];
+      html+='<div class="mem-line"><span>'+izq+'</span><span class="eq">'+der+'</span></div>';
+      // limpiar etiquetas HTML para el texto plano
+      const limpio=(izq+'  '+der).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+      txt+='   '+limpio+'\n';
+    });
+    html+='</div>';
+  });
+  cont.innerHTML=html;
+  memoriaTexto=txt;
+  document.getElementById('memoriaCard').style.display='block';
+}
+
+/* botón copiar */
+function copiarMemoria(){
+  if(!memoriaTexto){ return; }
+  const btn=document.querySelector('.btn-copy');
+  navigator.clipboard.writeText(memoriaTexto).then(()=>{
+    const orig=btn.textContent; btn.textContent='¡Copiado!';
+    setTimeout(()=>btn.textContent=orig,1500);
+  }).catch(()=>{ alert('No se pudo copiar automáticamente. Seleccioná el texto a mano.'); });
+}
+function vacio(){
+  document.getElementById('escalaDetalle').innerHTML='Ingresá el monto en UMA para ver el cálculo.';
+  document.getElementById('breakdown').innerHTML='<tr><td>—</td><td>Completá los datos</td></tr>';
+  document.getElementById('finales').innerHTML='';
+  document.getElementById('memoriaCard').style.display='none';
+  memoriaTexto='';
+}
+
+/* =================== EJEMPLOS / LIMPIAR =================== */
+function reset(){
+  document.getElementById('baseUma').value=''; document.getElementById('uma').value=''; document.getElementById('convPesos').value='';
+  document.getElementById('art30').checked=false; document.getElementById('art20').checked=false; document.getElementById('profes').value='1';
+  document.querySelectorAll('#etapasPills .pill').forEach(p=>p.classList.toggle('on',p.dataset.f==='1')); factorEtapa=1;
+  sel.value='general'; cambiarTipo();
+}
+function cargarEjemplo(n){
+  reset();
+  if(n===1){ document.getElementById('baseUma').value='63,22'; }
+  else { document.getElementById('baseUma').value='316,69'; document.getElementById('art20').checked=true; }
+  document.getElementById('uma').value='92.482';
+  document.querySelector('#etapasPills .pill[data-f="0.6667"]').click();
+  document.getElementById('art30').checked=true; document.getElementById('art30pct').value='30';
+  document.getElementById('profes').value='2';
+  recalc();
+}
+function limpiar(){ reset(); recalc(); }
+
+cambiarTipo();
+</script>
+</body>
+</html>
